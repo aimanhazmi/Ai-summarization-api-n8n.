@@ -1,0 +1,130 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "summarize",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "c38a7776-a039-48a1-83c6-751bb7417722",
+      "name": "Webhook",
+      "webhookId": "b5d1c62a-235e-491f-a0ca-3faa84af15cc"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1312,
+        0
+      ],
+      "id": "e05ec4c3-d474-438c-9d96-c357d8534c6e",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Summarize this text and extract keywords.\n\nReturn ONLY JSON:\n{\n  \"summary\": \"...\",\n  \"keywords\": [\"...\", \"...\"]\n}\n\nText:\n{{$json.body.text}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "af8208f1-7461-4031-ab42-82f0a07351ae",
+      "name": "Message a model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "ohXZJMOAs5GBVoof",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiOutput = $json.output[0].content[0].text;\n\ntry {\n  const parsed = JSON.parse(aiOutput);\n\n  return [\n    {\n      status: \"success\",\n      data: parsed\n    }\n  ];\n} catch (e) {\n  return [\n    {\n      status: \"error\",\n      message: \"Invalid AI response\"\n    }\n  ];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "id": "19066dbf-8f09-4998-bc5b-42192a564461",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2c395512-09ca-4c18-9aa0-dc04cc05edc3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2dcee9965f35c6ac8241ea033b4cd4b03637db5c4a99a7d30aa177e13232903a"
+  },
+  "id": "VXuD8tTzc3sqwTV9Z9BBO",
+  "tags": []
+}
